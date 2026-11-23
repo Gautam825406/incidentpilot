@@ -9,7 +9,7 @@ export default function Landing({ health, onEnter, onSignup }: { health: Any | n
   return (
     <div className="landing">
       <header className="landing-nav">
-        <div className="brand"><span className="brand-mark">🚨</span><span>IncidentPilot</span></div>
+        <div className="brand"><span className="brand-mark">IP</span><span>IncidentPilot</span></div>
         <nav>
           <a href="#how">How it works</a>
           <a href="#features">Features</a>
@@ -33,7 +33,7 @@ export default function Landing({ health, onEnter, onSignup }: { health: Any | n
             without your approval.
           </p>
           <div className="row">
-            <button className="primary big" onClick={onEnter}>🔥 Try the live demo</button>
+            <button className="primary big" onClick={onEnter}>Try the live demo</button>
             <button className="ghost-btn" onClick={onSignup}>Create your workspace →</button>
             <a className="ghost-btn" href="https://github.com/Gautam825406/incidentpilot" target="_blank" rel="noreferrer">View on GitHub</a>
           </div>
@@ -72,10 +72,10 @@ export default function Landing({ health, onEnter, onSignup }: { health: Any | n
         <h2>How it works</h2>
         <p className="muted">Alert → investigation → plan → approval → guarded execution → verification → postmortem.</p>
         <div className="feature-grid">
-          <div className="card"><h3>🔍 Investigate</h3><p>Four specialist agents read logs, metrics and past runbooks in parallel, then agree on ranked, evidence-linked hypotheses.</p></div>
-          <div className="card"><h3>🧑‍⚖️ Approve</h3><p>Every plan waits for a human. Approve, reject, or edit it — execution is allow-list only, with dry-run first.</p></div>
-          <div className="card"><h3>🛡️ Execute safely</h3><p>Only restart, rollback, scale and health-check are allowed. Approval tokens expire in 30 minutes, and every step is idempotent.</p></div>
-          <div className="card"><h3>📋 Learn</h3><p>Verification checks the error rate, then a postmortem draft feeds back into the knowledge base for the next incident.</p></div>
+          <div className="card"><h3>Investigate</h3><p>Four specialist agents read logs, metrics and past runbooks in parallel, then agree on ranked, evidence-linked hypotheses.</p></div>
+          <div className="card"><h3>Approve</h3><p>Every plan waits for a human. Approve, reject, or edit it — execution is allow-list only, with dry-run first.</p></div>
+          <div className="card"><h3>Execute safely</h3><p>Only restart, rollback, scale and health-check are allowed. Approval tokens expire in 30 minutes, and every step is idempotent.</p></div>
+          <div className="card"><h3>Learn</h3><p>Verification checks the error rate, then a postmortem draft feeds back into the knowledge base for the next incident.</p></div>
         </div>
       </section>
 

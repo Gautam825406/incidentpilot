@@ -1214,7 +1214,7 @@ export default function App() {
       ) : (
       <>
       <header>
-        <h1>🚨 IncidentPilot</h1>
+        <h1><span className="logo-mark">IP</span>IncidentPilot</h1>
         <span className="muted">Multi-agent incident resolver — LangGraph + Groq</span>
         {health
           ? <span className={`badge ${health.demo_mode ? "amber" : "green"}`}>{health.demo_mode ? "Demo mode — add GROQ_API_KEY for live LLM" : `Live LLM: ${health.model}`}</span>
@@ -1320,7 +1320,7 @@ export default function App() {
                   </select>
                 </div>
                 <button className="primary" disabled={busy || scenarios.length === 0} onClick={simulate} title={scenarios.length === 0 ? "Scenarios are still loading" : "Fire the alert and run the investigation"}>
-                  {busy ? "Investigating…" : "🔥 Fire alert & investigate"}
+                  {busy ? "Investigating…" : "Fire alert & investigate"}
                 </button>
               </div>
               {scenarios.length === 0 && <p className="muted">Loading scenarios…</p>}
