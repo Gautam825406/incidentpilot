@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { api, getOrg, getStoredUser, saveAuth, clearAuth, API_URL } from "./api";
 import type { AuthResponse, Member, Org, OrgIntegration, OrgMe } from "./api";
 import Landing from "./Landing";
+import Dashboard from "./Dashboard";
+import Sidebar from "./Sidebar";
+import type { Tab } from "./Sidebar";
 
 type Any = Record<string, unknown>;
 
@@ -969,7 +972,7 @@ export default function App() {
   const [scenarios, setScenarios] = useState<Any[]>([]);
   const [scenario, setScenario] = useState("checkout-oom");
   const [evalRuns, setEvalRuns] = useState<Any[]>([]);
-  const [tab, setTab] = useState<"incidents" | "eval" | "knowledge" | "integrations" | "team">("incidents");
+  const [tab, setTab] = useState<Tab>("overview");
   const [email, setEmail] = useState("admin@demo.local");
   const [password, setPassword] = useState("admin123");
   const [user, setUser] = useState<Any | null>(() => (getStoredUser() as Any | null));
@@ -1212,44 +1215,22 @@ export default function App() {
       ) : view === "login" ? (
         <LoginView onAuthed={applyAuth} onSignup={() => setView("signup")} onHome={() => setView("landing")} />
       ) : (
-      <>
-      <header>
-        <h1><span className="logo-mark">IP</span>IncidentPilot</h1>
-        <span className="muted">Multi-agent incident resolver — LangGraph + Groq</span>
-        {health
-          ? <span className={`badge ${health.demo_mode ? "amber" : "green"}`}>{health.demo_mode ? "Demo mode — add GROQ_API_KEY for live LLM" : `Live LLM: ${health.model}`}</span>
-          : <span className="badge blue">Connecting to backend…</span>}
-        <span style={{ flex: 1 }} />
-        {org && <span className="badge blue">Workspace: {org.name}</span>}
-        {user ? (
-          <button onClick={signOut}>Sign out</button>
-        ) : (
-          <>
-            <button onClick={() => setView("login")}>Log in</button>
-            <button className="primary" onClick={() => setView("signup")}>Create workspace</button>
-          </>
-        )}
-        <button onClick={() => setView("landing")}>← Home</button>
-        <button onClick={() => setTab("incidents")} aria-current={tab === "incidents" ? "page" : undefined}>Incidents</button>
-        <button onClick={() => setTab("eval")} aria-current={tab === "eval" ? "page" : undefined}>Eval dashboard</button>
-        <button onClick={() => setTab("knowledge")} aria-current={tab === "knowledge" ? "page" : undefined}>Knowledge base</button>
-        <button
-          onClick={() => setTab("integrations")}
-          aria-current={tab === "integrations" ? "page" : undefined}
-          disabled={!user}
-          title={!user ? "Log in as a workspace admin to manage integrations" : effectiveRole !== "admin" ? "Integrations are admin only" : "Connect your tools"}
-        >
-          Integrations
-        </button>
-        <button
-          onClick={() => setTab("team")}
-          aria-current={tab === "team" ? "page" : undefined}
-          disabled={!user}
-          title={!user ? "Log in to see your workspace team" : "Team members"}
-        >
-          Team
-        </button>
-      </header>
+      <div className="shell">
+      <Sidebar
+        tab={tab}
+        setTab={setTab}
+        health={health}
+        user={user}
+        orgName={org ? org.name : null}
+        effectiveRole={effectiveRole}
+        waiting={incidents.filter((i) => i.status === "awaiting_approval").length}
+        active={incidents.filter((i) => i.status !== "resolved").length}
+        onHome={() => setView("landing")}
+        onLogin={() => setView("login")}
+        onSignup={() => setView("signup")}
+        onSignOut={signOut}
+      />
+      <div className="shell-main">
       <main>
         {notice && (
           <div className={`notice ${notice.kind}`} role="status" aria-live="polite">
@@ -1286,7 +1267,7 @@ export default function App() {
         )}
         {bootState === "ready" && (
         <>
-        {!user && (
+        {!user && tab !== "overview" && (
           <div className="card">
             <h2>Log in to approve &amp; execute</h2>
             <p className="muted">Demo: admin@demo.local / admin123 · responder@demo.local / responder123 · viewer@demo.local / viewer123. Reads work without login.</p>
@@ -1304,10 +1285,20 @@ export default function App() {
             <p className="muted">No workspace yet? <button className="text-btn" onClick={() => setView("signup")}>Create your workspace →</button> Or use the full login page for demo logins.</p>
           </div>
         )}
-        {user && (
-          <p className="muted">Signed in as <strong>{user.email as string}</strong> ({user.role as string}){org ? <> — workspace <strong>{org.name}</strong></> : ""} — you can approve, execute and notify.</p>
-        )}
         {user && orgMeError && <p className="muted">⚠️ {orgMeError}</p>}
+        {tab === "overview" && (
+          <Dashboard
+            incidents={incidents}
+            liveMetrics={liveMetrics}
+            evalRuns={evalRuns}
+            integrations={integrations ? statusByName : null}
+            health={health}
+            onOpen={(id) => { setTab("incidents"); open(id); window.scrollTo({ top: 0 }); }}
+            onSimulate={() => { setTab("incidents"); window.scrollTo({ top: 0 }); }}
+            onGoEval={() => setTab("eval")}
+            onRefresh={() => { load(); loadIntegrations(); }}
+          />
+        )}
         {tab === "incidents" && (
           <>
             <div className="card">
@@ -1379,13 +1370,13 @@ export default function App() {
                             return (
                               <tr key={i.id as string}>
                                 <td><button onClick={() => open(i.id as string)}>{i.title as string}</button>{m.demo && !noMetrics && <div><span className="badge amber" title="Simulated metrics — Prometheus has no series for this service, so the values come from the simulated services' own telemetry, not production data.">demo data</span></div>}{noMetrics && <div className="muted">No live metrics</div>}</td>
-                                <td>{i.service as string}</td>
-                                <td>{severityBadge(i.severity as string)}</td>
-                                <td>{statusBadge(i.status as string)}</td>
-                                <td>{cell(m.errorRate)}</td>
-                                <td>{cell(m.cpu)}</td>
-                                <td>{cell(m.memory)}</td>
-                                <td>{cell(m.latency)}</td>
+                                <td data-label="Service">{i.service as string}</td>
+                                <td data-label="Severity">{severityBadge(i.severity as string)}</td>
+                                <td data-label="Status">{statusBadge(i.status as string)}</td>
+                                <td data-label="Error rate">{cell(m.errorRate)}</td>
+                                <td data-label="CPU">{cell(m.cpu)}</td>
+                                <td data-label="Memory">{cell(m.memory)}</td>
+                                <td data-label="Latency">{cell(m.latency)}</td>
                               </tr>
                             );
                           })}
@@ -1594,7 +1585,8 @@ export default function App() {
         </>
         )}
       </main>
-      </>
+      </div>
+      </div>
       )}
     </>
   );
